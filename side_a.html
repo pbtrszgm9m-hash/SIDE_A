@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f5f2">
+    <title>SIDE A | Find your sound</title>
+    <style>
+        :root {
+            --bg: #f5f5f2;
+            --ink: #20211f;
+            --muted: #777870;
+            --line: #deded8;
+            --panel: #ffffff;
+            --soft: #ecece7;
+            --accent: #526b55;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                "Noto Sans JP", sans-serif;
+        }
+
+        button { font: inherit; }
+
+        .page {
+            width: min(760px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 38px 0 56px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: .16em;
+        }
+
+        .edition {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .14em;
+        }
+
+        .intro { padding: 58px 0 34px; }
+
+        .eyebrow {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 14px 0 12px;
+            font-size: clamp(36px, 6vw, 58px);
+            line-height: 1.12;
+            letter-spacing: -.045em;
+            font-weight: 650;
+        }
+
+        .lead {
+            margin: 0;
+            color: #696a64;
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        .panel {
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--panel);
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 650;
+        }
+
+        .step {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .12em;
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            height: 4px;
+            margin: 0 0 25px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--soft);
+        }
+
+        .progress-bar {
+            width: 20%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+            transition: width .2s ease;
+        }
+
+        .question {
+            margin: 0 0 22px;
+            font-size: clamp(20px, 4vw, 25px);
+            line-height: 1.6;
+            font-weight: 650;
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .choice {
+            min-height: 112px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: white;
+            color: var(--ink);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color .18s, background .18s, transform .18s;
+        }
+
+        .choice:hover {
+            transform: translateY(-2px);
+            border-color: #a5a69d;
+            background: var(--soft);
+        }
+
+        .choice-label {
+            display: block;
+            margin-bottom: 9px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .14em;
+        }
+
+        .choice-text {
+            display: block;
+            font-size: 15px;
+            line-height: 1.7;
+            font-weight: 600;
+        }
+
+        .result {
+            display: none;
+            margin-top: 22px;
+        }
+
+        .result.show { display: block; }
+
+        .result-kicker {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .16em;
+        }
+
+        .mood-name {
+            margin: 12px 0 8px;
+            font-size: clamp(30px, 6vw, 44px);
+            line-height: 1.25;
+            font-weight: 700;
+        }
+
+        .result-description {
+            margin: 0;
+            color: #696a64;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .instrument-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 22px;
+            padding: 18px 20px;
+            border-radius: 10px;
+            background: var(--soft);
+        }
+
+        .instrument-label {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .13em;
+        }
+
+        .instrument-name {
+            margin-top: 5px;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .instrument-symbol {
+            font-size: 34px;
+        }
+
+        .nfc-section {
+            margin-top: 24px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+        }
+
+        .nfc-section h3 {
+            margin: 0 0 8px;
+            font-size: 15px;
+        }
+
+        .note {
+            margin: 0;
+            color: #696a64;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        pre {
+            overflow-x: auto;
+            margin: 15px 0;
+            padding: 16px;
+            border-radius: 8px;
+            background: var(--bg);
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .primary-button, .secondary-button {
+            min-height: 46px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .primary-button {
+            background: var(--ink);
+            color: white;
+        }
+
+        .secondary-button {
+            background: var(--soft);
+            color: var(--ink);
+        }
+
+        .primary-button:hover, .secondary-button:hover { opacity: .82; }
+
+        .instructions {
+            margin-top: 18px;
+            padding: 17px 18px;
+            border-radius: 9px;
+            background: #f5f5f2;
+        }
+
+        .instructions h3 {
+            margin: 0 0 9px;
+            font-size: 13px;
+        }
+
+        .instructions ol {
+            margin: 0;
+            padding-left: 20px;
+            color: #696a64;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .warning {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-left: 3px solid #a18a55;
+            background: #faf8f1;
+            color: #625b49;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .message {
+            min-height: 24px;
+            margin: 14px 2px 0;
+            color: var(--accent);
+            font-size: 13px;
+        }
+
+        .restart {
+            display: none;
+            margin-top: 18px;
+        }
+
+        .restart.show { display: inline-block; }
+
+        footer {
+            margin-top: 65px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            color: #8a8b84;
+            font-size: 10px;
+            letter-spacing: .12em;
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                width: min(100% - 32px, 560px);
+                padding-top: 26px;
+            }
+
+            .intro { padding-top: 43px; }
+            .panel { padding: 19px; }
+            .choices { grid-template-columns: 1fr; }
+            .choice { min-height: 88px; }
+            .actions { flex-direction: column; }
+            .primary-button, .secondary-button { width: 100%; }
+        }
+
+
+        /* 起動動画 */
+        #startupScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #startupVideo {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* 動画に重ねる文字 */
+        .startup-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 2;
+            width: 90%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            text-align: center;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, .35);
+            pointer-events: none;
+        }
+
+        .startup-text h1 {
+            margin: 0;
+            font-size: clamp(40px, 8vw, 80px);
+            letter-spacing: .2em;
+        }
+
+        .startup-text p {
+            margin: 18px 0 0;
+            font-size: 11px;
+            letter-spacing: .2em;
+        }
+
+        #skipIntro {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            z-index: 3;
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 255, 255, .85);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, .18);
+            color: #fff;
+            font-size: 12px;
+            letter-spacing: .1em;
+            cursor: pointer;
+        }
+
+        #skipIntro:hover { background: rgba(255, 255, 255, .18); }
+
+        /* 診断結果の読み込み動画 */
+        #resultVideoScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #resultVideo {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .video-play-button {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            display: none;
+            padding: 14px 24px;
+            border: 1px solid rgba(255,255,255,.85);
+            border-radius: 28px;
+            background: rgba(0,0,0,.55);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 起動動画：startup.mp4 をHTMLと同じフォルダに置いてください -->
+    <div id="startupScreen">
+        <video id="startupVideo" autoplay muted playsinline webkit-playsinline preload="auto">
+            <source src="起動画面.mp4" type="video/mp4">
+        </video>
+
+        <div class="startup-text">
+            <h1>SIDE A</h1>
+            <p>FIND YOUR SOUND, MAKE IT TOGETHER.</p>
+        </div>
+
+        <button id="skipIntro" type="button">SKIP</button>
+        <button id="startupPlayButton" class="video-play-button" type="button">動画を再生</button>
+    </div>
+
+    <!-- 診断結果の読み込み動画：診断完了後に再生 -->
+    <div id="resultVideoScreen">
+        <video id="resultVideo" muted playsinline preload="auto">
+            <source src="診断結果読み込み.mp4" type="video/mp4">
+        </video>
+        <button id="resultPlayButton" class="video-play-button" type="button">動画を再生</button>
+    </div>
+
+    <main class="page">
+        <header>
+            <div class="logo">SIDE A</div>
+            <div class="edition">OTosei</div>
+        </header>
+
+        <section class="intro">
+            <div class="eyebrow">Find your sound</div>
+            <h1>How are you<br>feeling today?</h1>
+            <p class="lead">
+                いくつかの質問に答えて、今のあなたの気分を見つけてみましょう。<br>
+                診断結果に合わせて、あなたの音が決まります。
+            </p>
+        </section>
+
+        <section class="panel" id="quizPanel" aria-labelledby="questionHeading">
+            <div class="section-heading">
+                <h2 id="questionHeading">気分診断</h2>
+                <span class="step" id="stepText">QUESTION 01 / 05</span>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <p class="question" id="questionText"></p>
+            <div class="choices" id="choices"></div>
+        </section>
+
+        <section class="panel result" id="result" aria-labelledby="resultHeading">
+            <div class="result-kicker">YOUR MOOD</div>
+            <h2 class="mood-name" id="moodName" tabindex="-1"></h2>
+            <p class="result-description" id="moodDescription"></p>
+
+            <div class="instrument-result">
+                <div>
+                    <div class="instrument-label">YOUR INSTRUMENT</div>
+                    <div class="instrument-name" id="instrumentName"></div>
+                </div>
+                <div class="instrument-symbol" id="instrumentSymbol" aria-hidden="true"></div>
+            </div>
+
+            <div class="nfc-section">
+                <h3>この音をタグに登録しよう</h3>
+                <p class="note">
+                    診断結果に合わせて楽器が決まりました。以下のデータをコピーして、
+                    NFC Toolsでタグに書き込んでください。
+                </p>
+                <pre id="dataOutput"></pre>
+
+                <div class="actions">
+                    <button class="primary-button" id="copyButton" type="button">
+                        データをコピーする
+                    </button>
+                    <button class="secondary-button" id="restartButton" type="button">
+                        もう一度診断する
+                    </button>
+                </div>
+
+                <div class="instructions">
+                    <h3>NFC Toolsでの書き込み手順</h3>
+                    <ol>
+                        <li>NFC Toolsを開き、「書く（Write）」を選択します。</li>
+                        <li>「レコードを追加（Add a record）」から「テキスト（Text）」を選択します。</li>
+                        <li>コピーしたデータを貼り付けます。</li>
+                        <li>書き込み（Write）を選び、対象のNFCタグにスマホをかざします。</li>
+                        <li>書き込み完了後、「読み取る（Read）」で内容を確認します。</li>
+                    </ol>
+                </div>
+
+                <p class="warning">
+                    注意：このサイトは書き込み用テキストを作成する機能です。
+                    NFCタグへの書き込み自体は行いません。
+                </p>
+            </div>
+        </section>
+
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+
+        <footer>
+            SIDE A — FIND YOUR SOUND, MAKE IT TOGETHER.
+        </footer>
+    </main>
+
+    <script>
+        // 起動動画の処理
+        const startupScreen = document.getElementById("startupScreen");
+        const startupVideo = document.getElementById("startupVideo");
+        const skipIntro = document.getElementById("skipIntro");
+        const startupPlayButton = document.getElementById("startupPlayButton");
+
+        function closeStartup() {
+            if (!startupScreen) return;
+            if (startupVideo) startupVideo.pause();
+            startupScreen.style.display = "none";
+        }
+
+        let startupPlayAttempted = false;
+        async function playStartupVideo() {
+            if (!startupVideo) return;
+            startupVideo.muted = true;
+            startupVideo.defaultMuted = true;
+            startupVideo.setAttribute("muted", "");
+            startupVideo.setAttribute("playsinline", "");
+            startupVideo.setAttribute("webkit-playsinline", "");
+            startupVideo.playsInline = true;
+            try {
+                await startupVideo.play();
+                startupPlayAttempted = true;
+                if (startupPlayButton) startupPlayButton.style.display = "none";
+            } catch (error) {
+                // 自動再生がブラウザに拒否された場合だけ、タップ再生を案内
+                if (startupPlayButton) startupPlayButton.style.display = "block";
+            }
+        }
+
+        if (startupVideo) {
+            startupVideo.addEventListener("ended", closeStartup);
+            startupVideo.addEventListener("error", () => {
+                if (startupPlayButton) startupPlayButton.style.display = "none";
+                closeStartup();
+            });
+            startupVideo.addEventListener("loadeddata", () => {
+                if (!startupPlayAttempted) playStartupVideo();
+            }, { once: true });
+        }
+        if (skipIntro) skipIntro.addEventListener("click", closeStartup);
+        if (startupPlayButton) startupPlayButton.addEventListener("click", playStartupVideo);
+        // ページ読み込み直後と動画データ読み込み後の両方で自動再生を試す
+        playStartupVideo();
+
+        // 診断結果の読み込み動画
+        const resultVideoScreen = document.getElementById("resultVideoScreen");
+        const resultVideo = document.getElementById("resultVideo");
+        const resultPlayButton = document.getElementById("resultPlayButton");
+
+        function closeResultVideo() {
+            if (resultVideo) resultVideo.pause();
+            if (resultVideoScreen) resultVideoScreen.style.display = "none";
+            if (resultPlayButton) resultPlayButton.style.display = "none";
+            result.classList.add("show");
+            message.textContent = "診断が完了しました。あなたの音が決まりました。";
+            moodName.focus();
+            result.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        async function playResultVideo() {
+            if (!resultVideo) return;
+            resultVideo.muted = true;
+            resultVideo.defaultMuted = true;
+            resultVideo.playsInline = true;
+            try {
+                await resultVideo.play();
+                if (resultPlayButton) resultPlayButton.style.display = "none";
+            } catch (error) {
+                // 再生が拒否されても動画画面を閉じず、タップ再生を案内する
+                if (resultPlayButton) resultPlayButton.style.display = "block";
+            }
+        }
+        if (resultPlayButton) resultPlayButton.addEventListener("click", playResultVideo);
+
+        const questions = [
+            {
+                text: "今のあなたに近いのは？",
+                options: [
+                    { label: "A", text: "ゆっくり、自分のペースで過ごしたい", mood: "quiet" },
+                    { label: "B", text: "何か始めたくて、うずうずしている", mood: "energy" }
+                ]
+            },
+            {
+                text: "音楽を聴くなら、どんな時間がいい？",
+                options: [
+                    { label: "A", text: "ひとりで静かに、余韻に浸る時間", mood: "afterglow" },
+                    { label: "B", text: "気分を切り替えて、自由に楽しむ時間", mood: "open" }
+                ]
+            },
+            {
+                text: "目の前に広い道が続いていたら？",
+                options: [
+                    { label: "A", text: "景色を眺めながら、ゆっくり歩く", mood: "quiet" },
+                    { label: "B", text: "行き先を決めず、どんどん進んでみる", mood: "open" }
+                ]
+            },
+            {
+                text: "何かに取り組むとき、今の気分に近いのは？",
+                options: [
+                    { label: "A", text: "ひとつのことにじっくり向き合いたい", mood: "focus" },
+                    { label: "B", text: "リズムに乗って、勢いよく進めたい", mood: "energy" }
+                ]
+            },
+            {
+                text: "今、心に残っているのは？",
+                options: [
+                    { label: "A", text: "ふとした出来事や、懐かしい気持ち", mood: "afterglow" },
+                    { label: "B", text: "これから起こりそうな、楽しみなこと", mood: "open" }
+                ]
+            }
+        ];
+
+        const moods = {
+            quiet: {
+                name: "穏やかな気分",
+                description: "少し立ち止まって、自分のペースを大切にしたいとき。静かな音に耳を傾けてみましょう。",
+                instrument: "ピアノ",
+                instrumentEn: "piano",
+                symbol: "♬"
+            },
+            energy: {
+                name: "弾む気分",
+                description: "何かを始めるエネルギーが満ちているとき。軽快なリズムが気分を後押ししてくれそうです。",
+                instrument: "ドラム",
+                instrumentEn: "drums",
+                symbol: "◉"
+            },
+            open: {
+                name: "開放的な気分",
+                description: "いつもより少し自由に、思いのままに過ごしたいとき。広がりのある音を楽しんでみましょう。",
+                instrument: "ギター",
+                instrumentEn: "guitar",
+                symbol: "〽"
+            },
+            afterglow: {
+                name: "余韻に浸る気分",
+                description: "心に残った出来事や感覚を、ゆっくり味わいたいとき。伸びやかな音がそっと寄り添います。",
+                instrument: "バイオリン",
+                instrumentEn: "violin",
+                symbol: "♩"
+            },
+            focus: {
+                name: "集中したい気分",
+                description: "目の前のことに意識を向けて、自分のリズムを整えたいとき。落ち着いた低音を感じてみましょう。",
+                instrument: "ベース",
+                instrumentEn: "bass",
+                symbol: "〰"
+            }
+        };
+
+        const quizPanel = document.getElementById("quizPanel");
+        const questionText = document.getElementById("questionText");
+        const choices = document.getElementById("choices");
+        const stepText = document.getElementById("stepText");
+        const progressBar = document.getElementById("progressBar");
+        const result = document.getElementById("result");
+        const moodName = document.getElementById("moodName");
+        const moodDescription = document.getElementById("moodDescription");
+        const instrumentName = document.getElementById("instrumentName");
+        const instrumentSymbol = document.getElementById("instrumentSymbol");
+        const dataOutput = document.getElementById("dataOutput");
+        const message = document.getElementById("message");
+        const copyButton = document.getElementById("copyButton");
+        const restartButton = document.getElementById("restartButton");
+
+        let currentQuestion = 0;
+        let answers = [];
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+
+            stepText.textContent =
+                `QUESTION 0${currentQuestion + 1} / 0${questions.length}`;
+            progressBar.style.width =
+                `${((currentQuestion + 1) / questions.length) * 100}%`;
+            questionText.textContent = question.text;
+            choices.innerHTML = "";
+
+            question.options.forEach((option) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "choice";
+                button.innerHTML = `
+                    <span class="choice-label">${option.label}</span>
+                    <span class="choice-text"></span>
+                `;
+                button.querySelector(".choice-text").textContent = option.text;
+                button.addEventListener("click", () => selectAnswer(option.mood));
+                choices.appendChild(button);
+            });
+        }
+
+        function selectAnswer(mood) {
+            answers.push(mood);
+            currentQuestion += 1;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            const scores = {
+                quiet: 0,
+                energy: 0,
+                open: 0,
+                afterglow: 0,
+                focus: 0
+            };
+
+            answers.forEach((answer) => {
+                scores[answer] += 1;
+            });
+
+            const moodKey = Object.keys(scores).reduce((best, key) => {
+                return scores[key] > scores[best] ? key : best;
+            }, Object.keys(scores)[0]);
+
+            const mood = moods[moodKey];
+
+            moodName.textContent = mood.name;
+            moodDescription.textContent = mood.description;
+            instrumentName.textContent = mood.instrument;
+            instrumentSymbol.textContent = mood.symbol;
+
+            const data = [
+                `mood=${moodKey}`,
+                `instrument=${mood.instrumentEn}`
+            ].join("\n");
+
+            dataOutput.textContent = data;
+            quizPanel.style.display = "none";
+            result.classList.remove("show");
+            message.textContent = "";
+
+            if (resultVideo && resultVideoScreen) {
+                resultVideoScreen.style.display = "flex";
+                if (resultPlayButton) resultPlayButton.style.display = "none";
+                resultVideo.pause();
+                resultVideo.currentTime = 0;
+                resultVideo.onended = closeResultVideo;
+                resultVideo.onerror = closeResultVideo;
+                playResultVideo();
+            } else {
+                closeResultVideo();
+            }
+        }
+
+        copyButton.addEventListener("click", async () => {
+            const text = dataOutput.textContent;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const temporary = document.createElement("textarea");
+                    temporary.value = text;
+                    temporary.style.position = "fixed";
+                    temporary.style.opacity = "0";
+                    document.body.appendChild(temporary);
+                    temporary.select();
+
+                    const copied = document.execCommand("copy");
+                    temporary.remove();
+
+                    if (!copied) throw new Error("Copy failed");
+                }
+
+                message.textContent =
+                    "データをコピーしました。NFC Toolsに貼り付けてください。";
+            } catch (error) {
+                message.textContent =
+                    "コピーできませんでした。データを長押ししてコピーしてください。";
+            }
+        });
+
+        restartButton.addEventListener("click", () => {
+            currentQuestion = 0;
+            answers = [];
+            result.classList.remove("show");
+            if (resultVideo) {
+                resultVideo.pause();
+                resultVideo.currentTime = 0;
+            }
+            if (resultVideoScreen) resultVideoScreen.style.display = "none";
+            if (resultPlayButton) resultPlayButton.style.display = "none";
+            quizPanel.style.display = "block";
+            message.textContent = "";
+            showQuestion();
+            quizPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        showQuestion();
+    </script>
+</body>
+</html>
